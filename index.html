@@ -268,6 +268,7 @@ td.num,th.num{text-align:center}
 <div id="toasts"></div>
 <div id="printArea" class="print-area"></div>
 <script>
+/* >>> GANTI tulisan di antara tanda kutip dengan URL Web App Anda (berakhiran /exec) <<< */
 window.API_URL = "https://script.google.com/macros/s/AKfycbwinyoBq9VneneG0NBzcK2kxoeRj6isLniUXtbPFh8uXtnU3vDsCWdK5ZPAVxQBob6V/exec";
 </script>
 <script>
@@ -715,11 +716,17 @@ function gasBlockMsg() {
 }
 
 async function startCam() {
+  if (SC.running || SC.starting || !$('#reader')) return;
+  SC.starting = true;
+  try { await startCamInner(); } finally { SC.starting = false; }
+}
+async function startCamInner() {
   if (SC.running || !$('#reader')) return;
   setReaderMsg('Memuat pemindai kamera…');
   var ok = await loadLib('scan');
   if (!ok) { setReaderMsg('Pustaka pemindai gagal dimuat (periksa internet). Gunakan input NIS manual di bawah.'); return; }
   if (!$('#reader')) return;
+  $('#reader').innerHTML = '';
   try {
     var hc = { verbose: false };
     if (window.Html5QrcodeSupportedFormats) hc.formatsToSupport = [Html5QrcodeSupportedFormats.QR_CODE];
@@ -743,6 +750,7 @@ async function startCam() {
       return;
     }
   }
+  if (S.page !== 'scan' || !$('#reader')) { await stopCam(); return; }
   setReaderMsg('Kamera aktif. Arahkan kartu QR ke area pemindai.');
   try {
     var list = await Html5Qrcode.getCameras(), s2 = $('#camSel');
